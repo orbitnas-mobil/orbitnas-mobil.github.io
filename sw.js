@@ -1,5 +1,5 @@
 // Offline-Modus: Die App selbst liegt auf dem Gerät. Deine Daten (IndexedDB) fasst dieser Teil nie an.
-const BUILD = "a6725ace300e";
+const BUILD = "76add383858c";
 const APP_CACHE = 'orbitnas-app-' + BUILD;
 const THUMBS = 'orbitnas-thumbs';
 const OCR_CACHE = 'orbitnas-ocr-1';
@@ -52,6 +52,7 @@ const ASSETS = [
   "./js/addons/trips.js",
   "./js/addons/ui.js",
   "./js/addons/vault.js",
+  "./js/addons/wow-start.js",
   "./js/addons/wow.js",
   "./js/scan/crop.js",
   "./js/scan/ocr.js",
