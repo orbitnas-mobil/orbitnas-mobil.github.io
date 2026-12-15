@@ -17,6 +17,7 @@ const MODULES = {
   trips: () => import('./trips.js'),
   fitness: () => import('./fitness.js'),
   vault: () => import('./vault.js'),
+  wow: () => import('./wow.js'),
 };
 
 let current = null;   // { id, off, redraw }
@@ -30,6 +31,7 @@ export async function renderAddons(view, parts) {
   const meta = addonById(id);
   const api = await openAddon(id);
   const mod = await MODULES[id]();
+  if (id === 'wow') mod.enter();
   if (id === 'vault') mod.lockVault();   // Tresor: bei jedem Öffnen neu entsperren
   const box = h('div.ad-root');
   const footer = h('div.ad-sync');

@@ -16,6 +16,7 @@ export const ADDONS = [
   { id: 'trips', pc: 'de.dennis.orbit-trips', title: 'Reisen', icon: 'plane', color: '#FF3DCB' },
   { id: 'fitness', pc: 'de.dennis.orbit-fitness', title: 'Fitness', icon: 'heart', color: '#FF5C7A' },
   { id: 'vault', pc: 'de.dennis.orbit-vault', title: 'Tresor', icon: 'lock', color: '#3DFFA2' },
+  { id: 'wow', pc: 'de.dennis.orbit-wow', title: 'WoW Forever', icon: 'shield', color: '#F5A524' },
   { id: 'scans', pc: 'de.dennis.orbit-scans', title: 'Scans', icon: 'camera', color: '#FFD24A', hidden: true },
 ];
 export const addonById = (id) => ADDONS.find((a) => a.id === id);
