@@ -1,7 +1,7 @@
 // Startdaten für WoW Forever (Dennis' Items aus Journal und Suchansicht sowie die im Auktionshaus-Journal sichtbaren Käufe/Verkäufe, 9.–15.12.2026).
 // Nur Spieldaten. Werden einmalig beim ersten Öffnen eingetragen und lassen sich danach frei ändern.
 
-export const CATS = ['Fläschchen', 'Trank', 'Elixier', 'Kraut', 'Material'];
+export const CATS = ['Fläschchen', 'Trank', 'Elixier', 'Kraut', 'Material', 'Ausrüstung'];
 
 export const ITEMS = [
   ['Fläschchen der natürlichen Aggression', 'Fläschchen'], ['Fläschchen der natürlichen Präzision', 'Fläschchen'], ['Fläschchen mit chromatischem Widerstand', 'Fläschchen'],
@@ -11,7 +11,7 @@ export const ITEMS = [
   ['Würgerebe', 'Kraut'], ['Gromsblut', 'Kraut'], ['Königsblut', 'Kraut'], ["Arthas' Tränen", 'Kraut'], ['Raffiniertes Tiefsteinsalz', 'Material'],
   ['Flitzdistel', 'Kraut'], ['Mahrblatt', 'Kraut'], ['Dämonensalbei', 'Kraut'], ['Thoriumerz', 'Material'], ['Elementarerde', 'Material'],
   ['Drachenfeuertrank', 'Trank'], ['Elixier der großen Stärke', 'Elixier'],
-  ['Fläschchen der Titanen', 'Fläschchen'], ['Fläschchen der natürlichen Genauigkeit', 'Fläschchen'], ['Fläschchen mit oberster Macht', 'Fläschchen'],
+  ['Fläschchen der Titanen', 'Fläschchen'], ['Fläschchen der natürlichen Genauigkeit', 'Fläschchen'], ['Fläschchen mit oberster Macht', 'Fläschchen'], ['(Schattenklinge) 48', 'Ausrüstung'],
 ];
 
 // Käufe: [Tag im Dezember, Item, Menge, Preis pro Stück in Gold]
@@ -33,6 +33,12 @@ export const SELLS = [
   [15, "Arthas' Tränen", 11, 4.5947], [15, 'Sonnengras', 17, 3.9015], [15, 'Goldener Sansam', 4, 0.916], [15, 'Bergsilberweisling', 14, 1.9306],
   [15, 'Traumblatt', 23, 17.2431], [15, 'Goldener Sansam', 12, 2.61], [15, 'Traumblatt', 6, 4.6254], [15, 'Gromsblut', 12, 8.5008],
 ];
+
+/** Start-Items, die noch fehlen (Vergleich nach Name, Groß-/Kleinschreibung egal). Ids sind fest, damit Geräte nicht doppeln. */
+export function missingItems(existing) {
+  const have = new Set(existing.map((i) => i.name.toLowerCase()));
+  return ITEMS.map(([name, cat], i) => ({ id: 'wi' + i, name, cat })).filter((x) => !have.has(x.name.toLowerCase()));
+}
 
 export function startData() {
   const items = ITEMS.map(([name, cat], i) => ({ id: 'wi' + i, name, cat }));

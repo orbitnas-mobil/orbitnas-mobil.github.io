@@ -3,7 +3,7 @@
 
 import { h, icon, toast, actionSheet, confirmDialog } from '../util.js';
 import { head, formSheet, stat, card, fmt, num, deDate, today, validDate, newId } from './ui.js';
-import { CATS, startData } from './wow-start.js';
+import { CATS, startData, missingItems } from './wow-start.js';
 
 const state = { tool: null, tab: 'ov', pick: 'buy', item: '', from: '', to: '', chartItem: '', q: '' };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -21,13 +21,14 @@ function money(v) {
   return h('span.wf-m', k);
 }
 /** Name-Farbe wie im Auktionshaus: Fläschchen grün (ungewöhnlich), sonst weiß. */
-const nameColor = (cat) => (cat === 'Fläschchen' ? '#1EFF00' : '#FFFFFF');
+const nameColor = (cat) => (cat === 'Fläschchen' ? '#1EFF00' : cat === 'Ausrüstung' ? '#C77DFF' : '#FFFFFF');
 const GLYPH = {
   'Fläschchen': ['#4DA3FF', 'M9 3h6v2l-1 1v4l4.5 8A2 2 0 0 1 16.800 21H7.200a2 2 0 0 1-1.700-3L10 10V6L9 5z'],
   Trank: ['#FF5A5A', 'M10 3h4v3h-1v2.200a6 6 0 1 1-2 0V6h-1z'],
   Elixier: ['#F5B335', 'M10 2h4v2h-1v3l2.500 4.500V20a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-8.500L11 7V4h-1z'],
   Kraut: ['#5FD36B', 'M20 4C10 4 4 9 4 15c0 2 1 4 2 5 1-4 4-8 9-10-4 3-6 6-7 10 8 1 12-6 12-16z'],
   Material: ['#B48CFF', 'M12 3l7 6-7 12L5 9z'],
+  'Ausrüstung': ['#C77DFF', 'M19 2l3 3-9 9-2-2zM4 17l3-1 3 3-1 3-3-1-1 1-2-2 1-1z'],
 };
 function itemIcon(cat, big = false) {
   const [c, d] = GLYPH[cat] || GLYPH.Material;
@@ -61,6 +62,11 @@ export async function render(el, api, nav) {
   if (!api.get('seeded') && !api.get('items', []).length && !api.get('trades', []).length) {
     const d = startData();
     await api.set('items', d.items); await api.set('trades', d.trades); await api.set('seeded', true);
+  }
+  if (api.get('seeded') && api.get('startItems') !== 2) {   // einmalig: später ergänzte Start-Items nachtragen (keine Buchungen)
+    const add = missingItems(api.get('items', []));
+    if (add.length) await api.set('items', [...api.get('items', []), ...add]);
+    await api.set('startItems', 2);
   }
   const items = api.get('items', []);
   const trades = api.get('trades', []);
@@ -271,6 +277,9 @@ export async function render(el, api, nav) {
     page.append(card('AH-Anteil (Standard)', h('div.ad-actions', h('button.btn', { onclick: () => formSheet({ title: 'Standard-Gebühr', fields: [{ key: 'f', label: 'Prozent', type: 'number', value: String(fee).replace('.', ',') }],
       onSubmit: async (v) => { const f = Number(String(v.f).replace(',', '.')); if (!(f >= 0 && f <= 100)) return 'Bitte 0 bis 100 eingeben.'; await api.set('fee', f); } }) }, `${fmt(fee, 1)} % ändern`)),
       h('p.muted.small', 'Gilt für neue Verkäufe, bestehende behalten ihren Anteil.')));
+    const miss = missingItems(items);
+    page.append(card('Start-Items', h('p.muted.small', miss.length ? `${miss.length} Start-Items fehlen bei dir. Ergänzen legt sie ohne Buchungen an, nichts wird gelöscht oder geändert.` : 'Alle Start-Items sind vorhanden.'),
+      h('div.ad-actions', h('button.btn', { disabled: !miss.length, onclick: async () => { await api.set('items', [...items, ...miss]); toast(`${miss.length} Items ergänzt`); } }, 'Start-Items ergänzen'))));
     page.append(card('Backup', h('p.muted.small', 'Die Daten werden mit dem Orbit-Abgleich gesichert. Zusätzlich kannst du sie als Datei speichern.'),
       h('div.ad-actions', h('button.btn.primary', { onclick: exportFile }, icon('export'), ' Export'), h('button.btn', { onclick: importFile }, icon('download'), ' Import'))));
   }
