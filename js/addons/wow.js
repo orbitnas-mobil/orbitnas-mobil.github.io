@@ -15,11 +15,13 @@ export function moneyText(v) { const p = parts(v); return (p.neg ? '−' : '') +
 function money(v) {
   const p = parts(v), k = [];
   if (p.neg) k.push(h('span.wf-neg', '−'));
-  if (p.g) k.push(h('span', String(p.g)), h('i.wf-g', 'g'), ' ');
-  if (p.g || p.s) k.push(h('span', String(p.s)), h('i.wf-s', 's'), ' ');
-  k.push(h('span', String(p.c)), h('i.wf-c', 'c'));
+  if (p.g) k.push(h('span', String(p.g)), h('i.wf-coin.g'), ' ');
+  if (p.g || p.s) k.push(h('span', String(p.s)), h('i.wf-coin.s'), ' ');
+  k.push(h('span', String(p.c)), h('i.wf-coin.c'));
   return h('span.wf-m', k);
 }
+/** Name-Farbe wie im Auktionshaus: Fläschchen grün (ungewöhnlich), sonst weiß. */
+const nameColor = (cat) => (cat === 'Fläschchen' ? '#1EFF00' : '#FFFFFF');
 const GLYPH = {
   'Fläschchen': ['#4DA3FF', 'M9 3h6v2l-1 1v4l4.5 8A2 2 0 0 1 16.800 21H7.200a2 2 0 0 1-1.700-3L10 10V6L9 5z'],
   Trank: ['#FF5A5A', 'M10 3h4v3h-1v2.200a6 6 0 1 1-2 0V6h-1z'],
@@ -120,11 +122,15 @@ export async function render(el, api, nav) {
       h('div.ad-stat', h('small', 'Verkauft (netto)'), h('b', money(sold)))));
     if (warn.length) page.append(h('p.muted.small', `Hinweis: Bei ${warn.length} Verkäufen fehlt der passende Einkauf (Bestand zu klein). Dort zählt der Verkauf ohne Einkaufskosten als Gewinn.`));
     const list = h('div.wf-panel');
-    const per = items.map((i) => ({ i, qty: st[i.id]?.qty || 0, profit: ev.filter((e) => e.t.item === i.id).reduce((s, e) => s + e.profit, 0), n: trades.filter((t) => t.item === i.id).length }));
+    const lastPrice = (id) => { const l = [...trades].filter((t) => t.item === id).sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : num(y.ts) - num(x.ts)))[0]; return l ? l.price : null; };
+    const per = items.map((i) => ({ i, qty: st[i.id]?.qty || 0, price: lastPrice(i.id) })).sort((x, y) => (x.price ?? 1e12) - (y.price ?? 1e12) || x.i.name.localeCompare(y.i.name, 'de'));
     const paint = () => {
       const rows = per.filter((p) => matches(p.i.name));
-      list.replaceChildren(...rows.map((p) => h('button.wf-row', { onclick: () => { state.item = p.i.id; state.tab = 'ij'; nav.redraw(); } },
-        itemIcon(p.i.cat), h('span.wf-main', h('b', p.i.name), h('small.muted', `Bestand ${p.qty}`)), h('span.wf-side', { class: p.profit < 0 ? 'wf-bad' : p.n ? 'wf-good' : '' }, p.n ? money(p.profit) : h('small.muted', 'noch nichts')))),
+      list.replaceChildren(h('div.wf-head', h('span.wf-pc', 'Letzter Preis'), h('span.wf-nm', 'Name'), h('span.wf-av', 'Bestand')),
+        ...rows.map((p) => h('button.wf-row.wf-ah', { onclick: () => { state.item = p.i.id; state.tab = 'ij'; nav.redraw(); } },
+          h('span.wf-pc', p.price == null ? h('small.muted', '–') : money(p.price)),
+          h('span.wf-nm', itemIcon(p.i.cat), h('b', { style: { color: nameColor(p.i.cat) } }, p.i.name)),
+          h('span.wf-av', String(p.qty)))),
         rows.length ? '' : h('div.empty.small', h('p', items.length ? 'Kein Item gefunden.' : 'Tippe auf „Kauf“, um zu starten.')));
     };
     page.append(searchField(paint), h('h3.wf-h', 'Items'), list);
@@ -149,7 +155,7 @@ export async function render(el, api, nav) {
     function row(e) {
       const t = e.t, sell = t.type === 'sell';
       return h('button.wf-row', { onclick: () => tradeMenu(t) }, itemIcon(catOf(t.item)),
-        h('span.wf-main', h('b', nameOf(t.item)), h('small.muted', `${deDate(t.date)} · ${t.qty} × `, money(t.price)),
+        h('span.wf-main', h('b', { style: { color: nameColor(catOf(t.item)) } }, nameOf(t.item)), h('small.muted', `${deDate(t.date)} · ${t.qty} × `, money(t.price)),
           sell ? h('small.muted', 'Preis ', money(e.gross), ' · AH-Anteil ', money(e.gross - e.net)) : null),
         h('span.wf-side', h('small.muted', sell ? (type ? 'Netto' : 'Verkauf') : (type ? 'Preis' : 'Kauf')), sell ? h('b.wf-good', money(e.net)) : h('b', money(e.gross2))));
     }
@@ -166,7 +172,7 @@ export async function render(el, api, nav) {
     const list = h('div.wf-panel');
     const paint = () => {
       const rows = items.filter((i) => matches(i.name));
-      list.replaceChildren(...rows.map((i) => h('button.wf-row', { onclick: () => tradeForm(null, state.pick, i.id) }, itemIcon(i.cat), h('span.wf-main', h('b', i.name), h('small.muted', i.cat || '')), icon('chevron', 'chev'))),
+      list.replaceChildren(...rows.map((i) => h('button.wf-row', { onclick: () => tradeForm(null, state.pick, i.id) }, itemIcon(i.cat), h('span.wf-main', h('b', { style: { color: nameColor(i.cat) } }, i.name), h('small.muted', i.cat || '')), icon('chevron', 'chev'))),
         h('button.wf-row.wf-new', { onclick: () => itemForm(null, (it) => tradeForm(null, state.pick, it.id)) }, h('span.wf-ic.wf-plus', icon('plus')), h('span.wf-main', h('b', 'Neues Item …'))));
     };
     page.append(searchField(paint), list);

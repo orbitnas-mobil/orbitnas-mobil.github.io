@@ -1,4 +1,4 @@
-// Startdaten für WoW Forever (Dennis' Items und die im Auktionshaus-Journal sichtbaren Käufe/Verkäufe, 9.–15.12.2026).
+// Startdaten für WoW Forever (Dennis' Items aus Journal und Suchansicht sowie die im Auktionshaus-Journal sichtbaren Käufe/Verkäufe, 9.–15.12.2026).
 // Nur Spieldaten. Werden einmalig beim ersten Öffnen eingetragen und lassen sich danach frei ändern.
 
 export const CATS = ['Fläschchen', 'Trank', 'Elixier', 'Kraut', 'Material'];
@@ -9,6 +9,9 @@ export const ITEMS = [
   ['Feuerwasser der Winterfelle', 'Elixier'], ['Elixier des Mungos', 'Elixier'],
   ['Grabmoos', 'Kraut'], ['Sonnengras', 'Kraut'], ['Goldener Sansam', 'Kraut'], ['Bergsilberweisling', 'Kraut'], ['Traumblatt', 'Kraut'], ['Pestblüte', 'Kraut'],
   ['Würgerebe', 'Kraut'], ['Gromsblut', 'Kraut'], ['Königsblut', 'Kraut'], ["Arthas' Tränen", 'Kraut'], ['Raffiniertes Tiefsteinsalz', 'Material'],
+  ['Flitzdistel', 'Kraut'], ['Mahrblatt', 'Kraut'], ['Dämonensalbei', 'Kraut'], ['Thoriumerz', 'Material'], ['Elementarerde', 'Material'],
+  ['Drachenfeuertrank', 'Trank'], ['Elixier der großen Stärke', 'Elixier'],
+  ['Fläschchen der Titanen', 'Fläschchen'], ['Fläschchen der natürlichen Genauigkeit', 'Fläschchen'], ['Fläschchen mit oberster Macht', 'Fläschchen'],
 ];
 
 // Käufe: [Tag im Dezember, Item, Menge, Preis pro Stück in Gold]

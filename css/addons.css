@@ -202,3 +202,15 @@ html.typing *, html.typing *::before, html.typing *::after { animation-play-stat
 .wf-plus { --c: #C8A24A; } .wf-plus .ic { width: 22px; height: 22px; }
 .wf-hero { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
 .wf-sum { text-align: right; margin: -4px 4px 12px; }
+
+.wf-coin { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin: 0 1px 0 3px; vertical-align: -1px; box-shadow: inset -1px -1px 2px #0006; }
+.wf-coin.g { background: radial-gradient(circle at 35% 30%, #fff1a8, #FFC800 60%, #B58900); }
+.wf-coin.s { background: radial-gradient(circle at 35% 30%, #fff, #C9CCD6 60%, #8b8f9c); }
+.wf-coin.c { background: radial-gradient(circle at 35% 30%, #ffd2a8, #E3883D 60%, #9a531a); }
+.wf-head { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; color: #E7C46A; background: #2a2210; border-bottom: 1px solid #6b5524; }
+.wf-ah { gap: 8px; padding: 6px 10px; }
+.wf-pc { flex: 0 0 100px; text-align: right; font-size: 14px; }
+.wf-nm { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.wf-nm b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 15px; }
+.wf-ah .wf-ic { width: 30px; height: 30px; border-radius: 5px; border-width: 1.5px; } .wf-ah .wf-ic svg { width: 17px; height: 17px; }
+.wf-av { flex: 0 0 48px; text-align: right; font-weight: 600; }
