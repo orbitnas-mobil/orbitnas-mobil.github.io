@@ -52,10 +52,14 @@ export async function render(el, api, nav) {
 
   function trader() {
     if (state.item && !items.some((i) => i.id === state.item)) state.item = '';
-    page.append(...head('Auktionshaus-Trader', { back: { label: 'WoW Forever', onclick: () => { state.tool = null; nav.redraw(); } } }));
-    page.append(h('div.seg.ad-seg', [['ov', 'Übersicht'], ['bu', 'Buchungen'], ['it', 'Items'], ['se', 'Backup']].map(([k, l]) =>
-      h('button' + (state.tab === k ? '.on' : ''), { onclick: () => { state.tab = k; nav.redraw(); } }, l))));
-    ({ ov: overview, bu: bookings, it: itemsTab, se: settings }[state.tab] || overview)();
+    const sub = state.tab !== 'ov';
+    const titles = { ch: 'Diagramme', bu: state.item ? nameOf(state.item) : 'Alle Buchungen', se: 'Gebühr & Backup' };
+    page.append(...head(sub ? titles[state.tab] : 'Auktionshaus-Trader', { back: sub ? { label: 'Zurück', onclick: () => { state.tab = 'ov'; state.item = ''; nav.redraw(); } } : { label: 'WoW Forever', onclick: () => { state.tool = null; nav.redraw(); } },
+      right: state.tab === 'bu' && state.item ? [h('button.nav-btn', { 'aria-label': 'Item', onclick: () => itemMenu(items.find((i) => i.id === state.item)) }, icon('more'))] : [] }));
+    if (state.tab === 'ch') return overview(false);
+    if (state.tab === 'bu') return bookings();
+    if (state.tab === 'se') return settings();
+    overview(true);
   }
 
   function filterBar() {
@@ -67,25 +71,28 @@ export async function render(el, api, nav) {
       (state.from || state.to || state.item) ? h('button.btn.small', { onclick: () => { state.from = state.to = state.item = ''; nav.redraw(); } }, 'Zurücksetzen') : null));
   }
 
-  function overview() {
+  function overview(home) {
     const { ev, st, warn } = compute(items, trades);
-    const fe = ev.filter((e) => inF(e.t));
+    const fe = ev.filter((e) => home || inF(e.t));
     const profit = fe.reduce((s, e) => s + e.profit, 0);
-    const stockVal = Object.entries(st).filter(([id]) => !state.item || id === state.item).reduce((s, [, x]) => s + x.qty * x.avg, 0);
-    page.append(filterBar());
+    const stockVal = Object.entries(st).filter(([id]) => home || !state.item || id === state.item).reduce((s, [, x]) => s + x.qty * x.avg, 0);
+    if (!home) page.append(filterBar());
     if (warn.length) page.append(h('p.err-text.small', warn.map((w) => '⚠ ' + w).join('\n')));
-    page.append(h('div.ad-stats3', stat('Gewinn / Verlust', gold(profit), '', profit < 0 ? 'var(--danger)' : '#22C55E'), stat('Lagerwert', gold(stockVal), 'Ø-Einkauf'), stat('Buchungen', String(fe.length))));
-    const per = items.filter((i) => !state.item || i.id === state.item).map((i) => {
+    if (home) page.append(h('div.ad-stats3', stat('Gewinn / Verlust', gold(profit), '', profit < 0 ? 'var(--danger)' : '#22C55E'), stat('Lagerwert', gold(stockVal), 'Ø-Einkauf'), stat('Buchungen', String(fe.length))));
+    const per = items.filter((i) => home || !state.item || i.id === state.item).map((i) => {
       const ts = fe.filter((e) => e.t.item === i.id), b = ts.filter((e) => e.t.type === 'buy').map((e) => e.t), s = ts.filter((e) => e.t.type === 'sell').map((e) => e.t);
       const bq = b.reduce((a, t) => a + t.qty, 0), sq = s.reduce((a, t) => a + t.qty, 0);
       return { i, qty: st[i.id]?.qty || 0, avgB: bq ? b.reduce((a, t) => a + t.qty * t.price, 0) / bq : null, avgS: sq ? s.reduce((a, t) => a + t.qty * t.price, 0) / sq : null, profit: ts.reduce((a, e) => a + e.profit, 0), has: ts.length > 0 };
     });
-    page.append(card('Pro Item', per.length
-      ? h('div.ad-tablewrap', { style: { overflowX: 'auto' } }, h('table.ad-table', { style: { width: '100%', textAlign: 'right', whiteSpace: 'nowrap', fontSize: '14px' } },
-        h('tr', ['Item', 'Bestand', 'Ø-Einkauf', 'Ø-Verkauf', 'Gewinn'].map((t) => h('th', { style: { padding: '6px' } }, t))),
-        ...per.map((p) => h('tr', h('td', { style: { textAlign: 'left', padding: '6px' } }, p.i.name), h('td', String(p.qty)), h('td', p.avgB == null ? '–' : gold(p.avgB)), h('td', p.avgS == null ? '–' : gold(p.avgS)),
-          h('td', { style: { color: p.profit < 0 ? 'var(--danger)' : p.profit > 0 ? '#22C55E' : '' } }, gold(p.profit))))))
-      : h('p.muted', 'Lege zuerst unter „Items“ ein Item an.')));
+    if (home) {
+      page.append(h('div.ad-actions', h('button.btn.primary.big', { onclick: () => tradeForm(null, 'buy') }, icon('plus'), ' Kauf'), h('button.btn.primary.big', { onclick: () => tradeForm(null, 'sell') }, icon('plus'), ' Verkauf')));
+      page.append(h('div.ad-list', per.map((p) => h('button.ad-item', { onclick: () => { state.item = p.i.id; state.tab = 'bu'; nav.redraw(); } },
+        h('span.ad-i-main', h('b', p.i.name), h('small.muted', `Bestand ${p.qty}`)),
+        h('span.ad-i-side', h('b', { style: { color: p.profit < 0 ? 'var(--danger)' : p.profit > 0 ? '#22C55E' : '' } }, gold(p.profit)))))));
+      if (!per.length) page.append(h('div.empty.small', h('p', 'Noch nichts erfasst. Tippe auf „Kauf“, um zu starten.')));
+      page.append(h('div.ad-list', [['ch', 'Diagramme & Auswertung', 'chart'], ['bu', 'Alle Buchungen', 'list'], ['se', 'Gebühr & Backup', 'gear']].map(([k, l, ic]) => h('button.ad-item', { onclick: () => { state.item = ''; state.tab = k; nav.redraw(); } }, icon(ic), h('span.ad-i-main', h('b', l)), icon('chevron', 'chev')))));
+      return;
+    }
     // Diagramme
     let cum = 0; const byDay = {};
     fe.filter((e) => e.t.type === 'sell').forEach((e) => { cum += e.profit; byDay[e.t.date] = cum; });
@@ -105,30 +112,34 @@ export async function render(el, api, nav) {
   function bookings() {
     const { ev } = compute(items, trades);
     const list = ev.filter((e) => inF(e.t)).reverse();
-    page.append(h('div.ad-actions', h('button.btn.primary.big', { onclick: () => (items.length ? tradeForm() : toast('Lege zuerst ein Item an.')) }, icon('plus'), ' Neue Buchung')), filterBar());
+    page.append(state.item ? null : filterBar());
     if (!list.length) page.append(h('div.empty.small', h('p', 'Keine Buchungen.')));
     page.append(h('div.ad-list', list.map((e) => { const t = e.t; return h('button.ad-item', { onclick: () => tradeMenu(t) },
       h('span.ad-i-main', h('b', `${t.type === 'buy' ? 'Kauf' : 'Verkauf'}: ${nameOf(t.item)}`), h('small.muted', `${deDate(t.date)} · ${t.qty} × ${gold(t.price)}${t.type === 'sell' ? ` · Gebühr ${fmt(t.fee, 1)} %` : ''}`)),
       h('span.ad-i-side', h('b', t.type === 'sell' ? gold(e.profit) : gold(-t.qty * t.price)), h('small.muted', t.type === 'sell' ? 'Gewinn' : 'Ausgabe'))); })));
   }
-  function tradeForm(t = null) {
+  function tradeForm(t = null, type0 = 'buy') {
+    const last = [...trades].sort((x, y) => num(y.ts) - num(x.ts))[0];
     formSheet({
-      title: t ? 'Buchung bearbeiten' : 'Neue Buchung',
+      title: t ? 'Buchung bearbeiten' : type0 === 'sell' ? 'Verkauf erfassen' : 'Kauf erfassen',
       fields: [
-        { key: 'type', label: 'Art', type: 'select', options: [{ value: 'buy', label: 'Kauf' }, { value: 'sell', label: 'Verkauf' }], value: t?.type || 'buy' },
-        { key: 'item', label: 'Item', type: 'select', options: items.map((i) => ({ value: i.id, label: i.name })), value: t?.item || state.item || items[0]?.id },
+        { key: 'type', label: 'Art', type: 'select', options: [{ value: 'buy', label: 'Kauf' }, { value: 'sell', label: 'Verkauf' }], value: t?.type || type0 },
+        { key: 'item', label: 'Item (bei Neuem einfach den Namen tippen)', type: 'text', value: t ? nameOf(t.item) : (state.item ? nameOf(state.item) : last ? nameOf(last.item) : ''), placeholder: 'z. B. Flask of Titans' },
         { key: 'qty', label: 'Menge', type: 'number', value: t ? String(t.qty) : '' },
         { key: 'price', label: 'Preis pro Stück (Gold)', type: 'number', value: t ? String(t.price).replace('.', ',') : '' },
         { key: 'date', label: 'Datum', type: 'date', value: t?.date || today() },
         { key: 'fee', label: 'AH-Gebühr (%)', type: 'number', value: String(t?.type === 'sell' ? t.fee : fee).replace('.', ','), show: (v) => v.type === 'sell' },
       ],
       onSubmit: async (v) => {
-        const qty = parseNum(v.qty), price = parseNum(v.price), f = v.fee === '' ? fee : parseNum(v.fee);
+        const nm = v.item.trim(), qty = parseNum(v.qty), price = parseNum(v.price), f = v.fee === '' ? fee : parseNum(v.fee);
+        if (!nm) return 'Bitte ein Item eingeben.';
         if (!(qty > 0)) return 'Bitte eine Menge größer 0 eingeben.';
-        if (!(price >= 0)) return 'Bitte einen Preis eingeben.';
+        if (!(price >= 0) || v.price === '') return 'Bitte einen Preis eingeben.';
         if (!validDate(v.date)) return 'Bitte ein gültiges Datum wählen.';
         if (v.type === 'sell' && !(f >= 0 && f <= 100)) return 'Gebühr zwischen 0 und 100 %.';
-        const rec = { id: t?.id || newId(), type: v.type, item: v.item, qty, price, date: v.date, fee: v.type === 'sell' ? f : 0, ts: t?.ts || Date.now() };
+        let it = items.find((i) => i.name.toLowerCase() === nm.toLowerCase());
+        if (!it) { it = { id: newId(), name: nm, cat: '' }; await api.set('items', [...items, it]); }
+        const rec = { id: t?.id || newId(), type: v.type, item: it.id, qty, price, date: v.date, fee: v.type === 'sell' ? f : 0, ts: t?.ts || Date.now() };
         await api.set('trades', t ? trades.map((x) => (x.id === t.id ? rec : x)) : [...trades, rec]);
       },
     });
