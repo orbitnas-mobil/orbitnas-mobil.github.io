@@ -176,3 +176,29 @@ html.typing *, html.typing *::before, html.typing *::after { animation-play-stat
 }
 .ad-stat { border-radius: 14px; }
 .ad-page { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+
+/* WoW Forever: Auktionshaus-Look (eigene Optik) */
+.wf-gold { background: linear-gradient(180deg, #e7c46a, #b8892b) !important; color: #2a1c00 !important; border-color: #f1d98c !important; font-weight: 700; }
+.wf-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.wf-stats .ad-stat { border-color: #5a4720; }
+.wf-good { color: #4ADE80; } .wf-bad { color: #F87171; } .wf-neg { color: #F87171; }
+.wf-m { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wf-m i { font-style: normal; font-weight: 700; margin-left: 1px; }
+.wf-g { color: #FFD100; } .wf-s { color: #C7C7CF; } .wf-c { color: #E08A4A; }
+.wf-h { margin: 14px 2px 6px; font-size: 15px; color: #E7C46A; }
+.wf-search { width: 100%; margin: 0 0 10px; }
+.wf-panel { border: 1.5px solid #6b5524; border-radius: 14px; background: #14110c99; overflow: hidden; margin-bottom: 12px; }
+.wf-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; background: transparent; border: 0; border-bottom: 1px solid #2c2616; color: inherit; text-align: left; font: inherit; }
+.wf-row:nth-child(even) { background: #ffffff08; }
+.wf-row:last-child { border-bottom: 0; }
+.wf-row:active { background: #c8a24a22; }
+.wf-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.wf-main b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wf-side { display: flex; flex-direction: column; align-items: flex-end; font-weight: 700; }
+.wf-ic { width: 42px; height: 42px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 7px; border: 2px solid #C8A24A;
+  background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--c, #888) 50%, #2a2418), #120f0a); box-shadow: inset 0 0 0 1px #000a; }
+.wf-ic svg { width: 24px; height: 24px; fill: var(--c); filter: drop-shadow(0 1px 1px #000a); }
+.wf-ic.big { width: 56px; height: 56px; } .wf-ic.big svg { width: 32px; height: 32px; }
+.wf-plus { --c: #C8A24A; } .wf-plus .ic { width: 22px; height: 22px; }
+.wf-hero { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+.wf-sum { text-align: right; margin: -4px 4px 12px; }
