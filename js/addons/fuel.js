@@ -200,7 +200,7 @@ export async function render(el, api, nav) {
     formSheet({
       title: e ? 'Eintrag bearbeiten' : 'Tanken / Laden',
       fields: [
-        { key: 'vehicle', label: 'Fahrzeug', type: 'select', options: names, value: defV },
+        { key: 'vehicle', label: 'Fahrzeug', type: 'select', options: names, value: defV, onchange: () => {} },
         { key: 'date', label: 'Datum', type: 'date', value: e ? e.date : today() },
         { key: 'amount', label: 'Menge (kWh)', type: 'number', value: e ? String(e.amount).replace('.', ',') : '', show: (v) => kindOf(v.vehicle) === 'strom' },
         { key: 'amountL', label: 'Menge (Liter)', type: 'number', value: e ? String(e.amount).replace('.', ',') : '', show: (v) => kindOf(v.vehicle) !== 'strom' },
